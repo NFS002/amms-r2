@@ -24,29 +24,6 @@ fn route_id(hops: impl Iterator<Item = (Address, Address, Address)>) -> B256 {
     keccak256(route)
 }
 
-// Serialized IDs are derived data: reconstruct them from topology on input.
-#[derive(Deserialize)]
-struct PathTopology {
-    hops: Vec<UniswapHop>,
-}
-
-impl From<PathTopology> for UniswapArbPath {
-    fn from(value: PathTopology) -> Self {
-        Self::from_hops(value.hops)
-    }
-}
-
-#[derive(Deserialize)]
-struct SnapshotTopology {
-    hops: Vec<UniswapHopSnapshot>,
-}
-
-impl From<SnapshotTopology> for UniswapArbPathSnapshot {
-    fn from(value: SnapshotTopology) -> Self {
-        Self::from_hops(value.hops)
-    }
-}
-
 type PathIndex = usize;
 
 #[derive(Debug, Clone)]
@@ -69,7 +46,6 @@ pub struct ArbPath {
 }
 
 #[derive(Clone, Serialize, Deserialize)]
-#[serde(from = "PathTopology")]
 pub struct UniswapArbPath {
     hops: Vec<UniswapHop>,
     id: B256,
@@ -155,7 +131,6 @@ pub struct ResolvedUniswapArbPath<'state> {
 
 /// An owned copy of the pools and directions used by a simulation.
 #[derive(Clone, Serialize, Deserialize)]
-#[serde(from = "SnapshotTopology")]
 pub struct UniswapArbPathSnapshot {
     id: B256,
     hops: Vec<UniswapHopSnapshot>,

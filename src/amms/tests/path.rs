@@ -446,17 +446,17 @@ fn rebuilding_indices_updates_lookup_after_reordering_and_removal() {
 }
 
 #[test]
-fn deserialization_recomputes_route_and_snapshot_ids() {
+fn deserialization_preserves_saved_route_and_snapshot_ids() {
     let (path, state) = live_path_fixture();
     let mut encoded = serde_json::to_value(&path).unwrap();
     encoded["id"] = serde_json::to_value(B256::ZERO).unwrap();
     let restored: UniswapArbPath = serde_json::from_value(encoded).unwrap();
-    assert_eq!(restored.id(), path.id());
+    assert_eq!(restored.id(), B256::ZERO);
     let snapshot = path.resolve(&state).unwrap().snapshot();
     let mut encoded = serde_json::to_value(&snapshot).unwrap();
     encoded["id"] = serde_json::to_value(B256::ZERO).unwrap();
     let restored: UniswapArbPathSnapshot = serde_json::from_str(&encoded.to_string()).unwrap();
-    assert_eq!(restored.id(), snapshot.id());
+    assert_eq!(restored.id(), B256::ZERO);
     assert_eq!(
         UniswapArbPathSnapshot::from_hops(snapshot.hops().to_vec()).id(),
         path.id()
@@ -464,7 +464,7 @@ fn deserialization_recomputes_route_and_snapshot_ids() {
 }
 
 #[test]
-fn deserialization_rebuilds_indexes_from_topology() {
+fn deserialization_rebuilds_indexes_using_saved_ids() {
     let (path, _) = live_path_fixture();
     let id = path.id();
     let pool = path.hops()[0].pool_address;
@@ -475,8 +475,11 @@ fn deserialization_rebuilds_indexes_from_topology() {
         }],
         ..Default::default()
     };
-    let restored: UniswapArbPaths =
-        serde_json::from_str(&serde_json::to_string(&paths).unwrap()).unwrap();
-    assert_eq!(restored.get_by_id(&id).unwrap().path.id(), id);
+    let mut encoded = serde_json::to_value(&paths).unwrap();
+    let saved_id = B256::repeat_byte(42);
+    encoded["paths"][0]["path"]["id"] = serde_json::to_value(saved_id).unwrap();
+    let restored: UniswapArbPaths = serde_json::from_str(&encoded.to_string()).unwrap();
+    assert!(restored.get_by_id(&id).is_none());
+    assert_eq!(restored.get_by_id(&saved_id).unwrap().path.id(), saved_id);
     assert_eq!(restored.paths_by_pool[&pool], vec![0]);
 }

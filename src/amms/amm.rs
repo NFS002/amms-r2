@@ -14,8 +14,7 @@ use alloy::{
 use eyre::Result;
 use serde::{Deserialize, Serialize};
 use std::{
-    fmt,
-    hash::{Hash, Hasher},
+    fmt, hash::{Hash, Hasher}, unreachable,
 };
 
 #[allow(async_fn_in_trait)]
@@ -184,35 +183,35 @@ impl UniswapPool {
     pub fn token_a(&self) -> Token {
         match self {
             UniswapPool::V2(pool) => pool.token_a.clone(),
-            UniswapPool::V3(pool) => pool.token_a.clone() // NOT IMPLEMENTED
+            UniswapPool::V3(_pool) => unreachable!("Not implemented")
         }
     }
 
     pub fn token_b(&self) -> Token {
         match self {
             UniswapPool::V2(pool) => pool.token_b.clone(),
-            UniswapPool::V3(pool) => pool.token_b.clone() // NOT IMPLEMENTED
+            UniswapPool::V3(_pool) => unreachable!("Not implemented")
         }
     }
 
     pub fn r0(&self) -> u128 {
         match self {
             UniswapPool::V2(pool) => pool.reserve_0,
-            UniswapPool::V3(_) => 0 // NOT IMPLEMENTED
+            UniswapPool::V3(_pool) => unreachable!("Not implemented")
         }
     }
 
     pub fn r1(&self) -> u128 {
         match self {
             UniswapPool::V2(pool) => pool.reserve_1,
-            UniswapPool::V3(_) => 0 // NOT IMPLEMENTED
+            UniswapPool::V3(_pool) => unreachable!("Not implemented")
         }
     }
 
     pub fn fee(&self) -> usize {
         match self {
             UniswapPool::V2(pool) => pool.fee,
-            UniswapPool::V3(_) => 0 // NOT IMPLEMENTED
+            UniswapPool::V3(_) => unreachable!("Not implemented")
         }
     }
 
